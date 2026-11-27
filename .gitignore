@@ -3,11 +3,13 @@
 *.key
 *.pem
 
-# Runtime state
+# Runtime state (examples/ holds committed sample outputs — keep it tracked)
 STOP
 library/
 traces/
 briefs/
+!examples/traces/
+!examples/briefs/
 dashboard/index.html
 __pycache__/
 *.pyc

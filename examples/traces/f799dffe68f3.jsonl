@@ -1,0 +1,25 @@
+{"ts": "2026-11-27T18:18:14+00:00", "run_id": "f799dffe68f3", "event": "run-start", "engine": "live", "model": "baidu/ernie-5.5-flash-preview:free", "categories": ["cs.AI", "cs.CL"], "max_papers": 5}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "fetch-ok", "detail": "10 papers from arXiv"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34942", "title": "Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34942"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34938", "title": "Tokenisation is not in APX"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34938"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34935", "title": "Can image generation help visual reasoning? An empirical study"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34935"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34934", "title": "Attack Policy Selection can Mislead Monitor Evaluators"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34934"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34928", "title": "Diverse Alternative Reasoning Traces for Hard Math Problems"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34928"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34923", "title": "Mixture-of-Loops Transformer"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34923"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34920", "title": "$μ$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34920"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34899", "title": "Enhancing Maritime Domain Awareness using Latent Space Representations"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "duplicate-skipped", "arxiv_id": "2611.34899"}
+{"ts": "2026-11-27T18:18:15+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34887", "title": "Interpretable and Accurate Hybrid Decision Trees with Selective Case-Based Splits"}
+{"ts": "2026-11-27T18:18:36+00:00", "run_id": "f799dffe68f3", "event": "summarised", "arxiv_id": "2611.34887", "engine": "mock", "model": "mock-extractive-v1", "usage": {}, "fallback_reason": "live summary failed: RuntimeError"}
+{"ts": "2026-11-27T18:18:36+00:00", "run_id": "f799dffe68f3", "event": "brief-filed", "arxiv_id": "2611.34887", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34887.json"}
+{"ts": "2026-11-27T18:18:36+00:00", "run_id": "f799dffe68f3", "event": "paper-fetched", "arxiv_id": "2611.34875", "title": "How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches"}
+{"ts": "2026-11-27T18:18:59+00:00", "run_id": "f799dffe68f3", "event": "summarised", "arxiv_id": "2611.34875", "engine": "mock", "model": "mock-extractive-v1", "usage": {}, "fallback_reason": "live summary failed: RuntimeError"}
+{"ts": "2026-11-27T18:18:59+00:00", "run_id": "f799dffe68f3", "event": "brief-filed", "arxiv_id": "2611.34875", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34875.json"}
+{"ts": "2026-11-27T18:18:59+00:00", "run_id": "f799dffe68f3", "event": "run-end", "outcome": "ok", "filed": 2, "skipped": 8, "quarantined": 0}

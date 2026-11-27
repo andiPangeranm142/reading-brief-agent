@@ -1,0 +1,35 @@
+{
+  "arxiv_id": "2611.34923",
+  "title": "Mixture-of-Loops Transformer",
+  "authors": [
+    "Lianghui Zhu",
+    "Shijie Wang",
+    "Xinggang Wang",
+    "Jinze Bai",
+    "Bo Wang",
+    "Xiang Bai"
+  ],
+  "published": "2026-11-25",
+  "url": "https://arxiv.org/abs/2611.34923",
+  "preprint": true,
+  "summary": {
+    "what_it_does": "What the paper does: It introduces the Mixture-of-Loops Transformer (MoLT), whose Mixture-of-Loops Attention (MoLA) uses keys and values as memory for selective reuse across depths and loops. It presents two variants, MoLT-R (loop residual, retaining the residual stream and reading local KV across loops) and MoLT-KV (loop KV, restarting from embeddings and using preceding-loop memory KV), the latter paired with loop forcing to enable single-traversal Mixture-of-Loops decoding beyond the training loop horizon. It also introduces U-shaped MoLT (U-MoLT), which separates memory construction from prediction readout and skips unused decoder traversals without changing predictions.\n\nThe numbers it reports: In 400B-token pretraining, U-MoLT outperforms OLMo3 across 700M/1.5B dense and 3B MoE models, reaching 1.7x validation cross-entropy (CE) token efficiency at 700M, improving 3B MoE 10",
+    "numbers": "",
+    "limits": ""
+  },
+  "claims": [
+    {
+      "text": "What the paper does: It introduces the Mixture-of-Loops Transformer (MoLT), whose Mixture-of-Loops Attention (MoLA) uses keys and values as memory for selective reuse across depths and loops. It presents two variants, MoLT-R (loop residual, retaining the residual stream and reading local KV across loops) and MoLT-KV (loop KV, restarting from embeddings and using preceding-loop memory KV), the latter paired with loop forcing to enable single-traversal Mixture-of-Loops decoding beyond the training",
+      "source": "https://arxiv.org/abs/2611.34923"
+    }
+  ],
+  "read_by": "2026-12-02",
+  "engine": "live",
+  "model": "baidu/ernie-5.5-flash-preview:free",
+  "usage": {
+    "prompt_tokens": 556,
+    "completion_tokens": 600,
+    "total_tokens": 1156,
+    "cost": 0
+  }
+}

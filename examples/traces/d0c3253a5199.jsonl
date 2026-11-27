@@ -1,0 +1,28 @@
+{"ts": "2026-11-27T18:16:35+00:00", "run_id": "d0c3253a5199", "event": "run-start", "engine": "live", "model": "baidu/ernie-5.5-flash-preview:free", "categories": ["cs.AI", "cs.CL"], "max_papers": 5}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "fetch-ok", "detail": "10 papers from arXiv"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34942", "title": "Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "duplicate-skipped", "arxiv_id": "2611.34942"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34938", "title": "Tokenisation is not in APX"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "duplicate-skipped", "arxiv_id": "2611.34938"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34935", "title": "Can image generation help visual reasoning? An empirical study"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "duplicate-skipped", "arxiv_id": "2611.34935"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34934", "title": "Attack Policy Selection can Mislead Monitor Evaluators"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "duplicate-skipped", "arxiv_id": "2611.34934"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34928", "title": "Diverse Alternative Reasoning Traces for Hard Math Problems"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "duplicate-skipped", "arxiv_id": "2611.34928"}
+{"ts": "2026-11-27T18:16:36+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34923", "title": "Mixture-of-Loops Transformer"}
+{"ts": "2026-11-27T18:16:40+00:00", "run_id": "d0c3253a5199", "event": "summarised", "arxiv_id": "2611.34923", "engine": "live", "model": "baidu/ernie-5.5-flash-preview:free", "usage": {"prompt_tokens": 556, "completion_tokens": 600, "total_tokens": 1156, "cost": 0}, "fallback_reason": ""}
+{"ts": "2026-11-27T18:16:40+00:00", "run_id": "d0c3253a5199", "event": "brief-filed", "arxiv_id": "2611.34923", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34923.json"}
+{"ts": "2026-11-27T18:16:40+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34920", "title": "$μ$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents"}
+{"ts": "2026-11-27T18:16:44+00:00", "run_id": "d0c3253a5199", "event": "summarised", "arxiv_id": "2611.34920", "engine": "live", "model": "baidu/ernie-5.5-flash-preview:free", "usage": {"prompt_tokens": 433, "completion_tokens": 583, "total_tokens": 1016, "cost": 0}, "fallback_reason": ""}
+{"ts": "2026-11-27T18:16:44+00:00", "run_id": "d0c3253a5199", "event": "brief-filed", "arxiv_id": "2611.34920", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34920.json"}
+{"ts": "2026-11-27T18:16:44+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34899", "title": "Enhancing Maritime Domain Awareness using Latent Space Representations"}
+{"ts": "2026-11-27T18:17:04+00:00", "run_id": "d0c3253a5199", "event": "summarised", "arxiv_id": "2611.34899", "engine": "live", "model": "google/gemma-4-26b-a4b-it:free", "usage": {"prompt_tokens": 493, "completion_tokens": 161, "total_tokens": 654, "cost": 0}, "fallback_reason": ""}
+{"ts": "2026-11-27T18:17:04+00:00", "run_id": "d0c3253a5199", "event": "brief-filed", "arxiv_id": "2611.34899", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34899.json"}
+{"ts": "2026-11-27T18:17:04+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34887", "title": "Interpretable and Accurate Hybrid Decision Trees with Selective Case-Based Splits"}
+{"ts": "2026-11-27T18:17:21+00:00", "run_id": "d0c3253a5199", "event": "summarised", "arxiv_id": "2611.34887", "engine": "mock", "model": "mock-extractive-v1", "usage": {}, "fallback_reason": "live summary failed: RuntimeError"}
+{"ts": "2026-11-27T18:17:21+00:00", "run_id": "d0c3253a5199", "event": "brief-filed", "arxiv_id": "2611.34887", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34887.json"}
+{"ts": "2026-11-27T18:17:21+00:00", "run_id": "d0c3253a5199", "event": "paper-fetched", "arxiv_id": "2611.34875", "title": "How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches"}
+{"ts": "2026-11-27T18:17:36+00:00", "run_id": "d0c3253a5199", "event": "summarised", "arxiv_id": "2611.34875", "engine": "mock", "model": "mock-extractive-v1", "usage": {}, "fallback_reason": "live summary failed: RuntimeError"}
+{"ts": "2026-11-27T18:17:36+00:00", "run_id": "d0c3253a5199", "event": "brief-filed", "arxiv_id": "2611.34875", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.34875.json"}
+{"ts": "2026-11-27T18:17:36+00:00", "run_id": "d0c3253a5199", "event": "run-end", "outcome": "ok", "filed": 5, "skipped": 5, "quarantined": 0}

@@ -1,0 +1,170 @@
+{
+  "week": "2026-W48",
+  "generated": "2026-11-27",
+  "due_this_week": [
+    {
+      "arxiv_id": "2611.34942",
+      "title": "Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning",
+      "authors": "Yalin E. Sagduyu, Tugba Erpek",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34938",
+      "title": "Tokenisation is not in APX",
+      "authors": "Violeta Kastreva, Philip Whittington, Dennis Komm, Tiago Pimentel",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34935",
+      "title": "Can image generation help visual reasoning? An empirical study",
+      "authors": "Xueyang Yu, Yifan Jing, Taiming Lu, Linrong Cai, Zhipeng Cai, Yunyang Xiong, Gabriel Sarch, Zhuang Liu",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34934",
+      "title": "Attack Policy Selection can Mislead Monitor Evaluators",
+      "authors": "Charlie Griffin, Oliver Makins, Asa Cooper Stickland, Alessandro Abate, Yarin Gal, Abby D'Cruz, Xander Davies",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34928",
+      "title": "Diverse Alternative Reasoning Traces for Hard Math Problems",
+      "authors": "Lukas Aichberger, Adam Golinski, Arno Blaas, Arwen Bradley, Jacob Springer, Mehrdad Farajtabar, Michael Kirchhof, Sinead Williamson",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34923",
+      "title": "Mixture-of-Loops Transformer",
+      "authors": "Lianghui Zhu, Shijie Wang, Xinggang Wang, Jinze Bai, Bo Wang, Xiang Bai",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34920",
+      "title": "$μ$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents",
+      "authors": "Qihao Lin, Guanxu Chen, Shuhang Zheng, Xiaoya Lu, Jingyi Yang, Terumi Chiba, Wenyi Yu, Chao Zhang, Zhuan Shi, Jing Shao",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34899",
+      "title": "Enhancing Maritime Domain Awareness using Latent Space Representations",
+      "authors": "Rikard Vinge, Miguel A. Belenguer-Plomer, Isabelle Wittmann, Octavian Dumitru, Michele Lazzarini, Sergio Albani, Conrad M Albrecht",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34887",
+      "title": "Interpretable and Accurate Hybrid Decision Trees with Selective Case-Based Splits",
+      "authors": "Cristiano Landi, Alessio Cascione, Riccardo Guidotti",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34875",
+      "title": "How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches",
+      "authors": "Aakash Goel, Benjamin Steenhoek, Yu Hu",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    }
+  ],
+  "overdue": [],
+  "queue": [
+    {
+      "arxiv_id": "2611.34942",
+      "title": "Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning",
+      "authors": "Yalin E. Sagduyu, Tugba Erpek",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34938",
+      "title": "Tokenisation is not in APX",
+      "authors": "Violeta Kastreva, Philip Whittington, Dennis Komm, Tiago Pimentel",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34935",
+      "title": "Can image generation help visual reasoning? An empirical study",
+      "authors": "Xueyang Yu, Yifan Jing, Taiming Lu, Linrong Cai, Zhipeng Cai, Yunyang Xiong, Gabriel Sarch, Zhuang Liu",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34934",
+      "title": "Attack Policy Selection can Mislead Monitor Evaluators",
+      "authors": "Charlie Griffin, Oliver Makins, Asa Cooper Stickland, Alessandro Abate, Yarin Gal, Abby D'Cruz, Xander Davies",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34928",
+      "title": "Diverse Alternative Reasoning Traces for Hard Math Problems",
+      "authors": "Lukas Aichberger, Adam Golinski, Arno Blaas, Arwen Bradley, Jacob Springer, Mehrdad Farajtabar, Michael Kirchhof, Sinead Williamson",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34923",
+      "title": "Mixture-of-Loops Transformer",
+      "authors": "Lianghui Zhu, Shijie Wang, Xinggang Wang, Jinze Bai, Bo Wang, Xiang Bai",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34920",
+      "title": "$μ$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents",
+      "authors": "Qihao Lin, Guanxu Chen, Shuhang Zheng, Xiaoya Lu, Jingyi Yang, Terumi Chiba, Wenyi Yu, Chao Zhang, Zhuan Shi, Jing Shao",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34899",
+      "title": "Enhancing Maritime Domain Awareness using Latent Space Representations",
+      "authors": "Rikard Vinge, Miguel A. Belenguer-Plomer, Isabelle Wittmann, Octavian Dumitru, Michele Lazzarini, Sergio Albani, Conrad M Albrecht",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34887",
+      "title": "Interpretable and Accurate Hybrid Decision Trees with Selective Case-Based Splits",
+      "authors": "Cristiano Landi, Alessio Cascione, Riccardo Guidotti",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    },
+    {
+      "arxiv_id": "2611.34875",
+      "title": "How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches",
+      "authors": "Aakash Goel, Benjamin Steenhoek, Yu Hu",
+      "published": "2026-11-25",
+      "read_by": "2026-12-02",
+      "status": "to-read"
+    }
+  ],
+  "note": "Papers below are preprints from arXiv. Claims in each brief link back to the paper's arXiv page."
+}

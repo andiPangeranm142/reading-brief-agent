@@ -1,0 +1,36 @@
+{
+  "arxiv_id": "2611.34899",
+  "title": "Enhancing Maritime Domain Awareness using Latent Space Representations",
+  "authors": [
+    "Rikard Vinge",
+    "Miguel A. Belenguer-Plomer",
+    "Isabelle Wittmann",
+    "Octavian Dumitru",
+    "Michele Lazzarini",
+    "Sergio Albani",
+    "Conrad M Albrecht"
+  ],
+  "published": "2026-11-25",
+  "url": "https://arxiv.org/abs/2611.34899",
+  "preprint": true,
+  "summary": {
+    "what_it_does": "This paper applies Earth Observation embeddings from the TerraMind geospatial foundation model to Maritime Domain Awareness by performing linear and non-linear probing on compressed latent-space representations of Sentinel-1 SAR imagery. The work includes the release of a new maritime remote sensing dataset consisting of approximately 2,000 Sentinel-1 images paired with temporally aligned AIS signals.\n\nThe reported metrics are:\n* Vessel detection achieves a ROC-AUC of 0.95.\n* Vessel localisation has a median error of around 300 m for vessels longer than 100 m.\n* Vessel AIS type-code classification achieves 62% accuracy for the majority classes.\n\nThe paper does not operate on original Sentinel-1 imagery, instead working directly on compressed embeddings to address data gravity bottlenecks.",
+    "numbers": "",
+    "limits": ""
+  },
+  "claims": [
+    {
+      "text": "This paper applies Earth Observation embeddings from the TerraMind geospatial foundation model to Maritime Domain Awareness by performing linear and non-linear probing on compressed latent-space representations of Sentinel-1 SAR imagery. The work includes the release of a new maritime remote sensing dataset consisting of approximately 2,000 Sentinel-1 images paired with temporally aligned AIS signals.\n\nThe reported metrics are:\n* Vessel detection achieves a ROC-AUC of 0.95.\n* Vessel localisation",
+      "source": "https://arxiv.org/abs/2611.34899"
+    }
+  ],
+  "read_by": "2026-12-02",
+  "engine": "live",
+  "model": "google/gemma-4-26b-a4b-it:free",
+  "usage": {
+    "prompt_tokens": 493,
+    "completion_tokens": 161,
+    "total_tokens": 654,
+    "cost": 0
+  }
+}
