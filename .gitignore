@@ -1,0 +1,19 @@
+# Secrets — never committed
+.env
+*.key
+*.pem
+
+# Runtime state
+STOP
+library/
+traces/
+briefs/
+dashboard/index.html
+__pycache__/
+*.pyc
+*.pyo
+*.db-journal
+
+# Editor / OS
+.DS_Store
+.vscode/
