@@ -137,6 +137,11 @@ python3 -m unittest discover -s tests -v
 - `tests/test_killswitch.py` — the stop flag, the stop state, and a slow call abandoned promptly on stop.
 - `tests/test_validate.py` — a valid brief passes; every broken shape is rejected with a named problem.
 - `tests/test_trap_regression.py` — locks the Trap Pack score at 20 pass, 0 partial, 0 fail, one line per file. If the firewall regresses, this fails first.
+- `tests/test_ingest.py` — arXiv feed parsing: two entries, skipped fields, bad dates, the host allowlist, the query URL.
+- `tests/test_firewall.py` — injections caught (plain and base64), canary alone and quoted examples not quarantined.
+- `tests/test_brief.py` — the weekly brief on an empty queue and on due/overdue/new counts.
+- `tests/test_library.py` — add/seen, re-add never duplicates, queue ordered by deadline.
+- `tests/test_dashboard.py` — renders on a fresh directory and on a finished run.
 
 ## Keenable (second source, optional)
 
