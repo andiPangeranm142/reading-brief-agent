@@ -21,12 +21,12 @@ Built for the Agentware hackathon, Research & Study track.
    missed, when it is set up (see below). Keenable only nominates
    candidates — every one is verified through arXiv before it is used.
 3. Drops anything already in the library, so you never get the same paper twice.
-3. Reads each new abstract and writes a brief: what the paper claims, the
+4. Reads each new abstract and writes a brief: what the paper claims, the
    numbers it reports, what it does not do, and where to read it. Every number
    in the brief links back to its arXiv page.
-4. Gives each paper a "read by" date and keeps a reading queue ordered by
+5. Gives each paper a "read by" date and keeps a reading queue ordered by
    deadline.
-5. Writes a trace of the whole run to `traces/`, so you can see what the
+6. Writes a trace of the whole run to `traces/`, so you can see what the
    agent saw, what it decided, and which tools it called.
 
 Papers on arXiv are preprints. The brief says so, plainly, and does not
@@ -121,10 +121,11 @@ tests/trap-pack/  trap inputs, runner, results
 
 ## Cost
 
-A run with live summaries costs nothing on OpenRouter's free tier. A test
-run is a handful of short calls. The README states the cost plainly because
-the judges run it themselves: free tier, mock mode available, no paid
-account needed.
+One test run costs $0. Live summaries run on OpenRouter's free tier ($0, a
+handful of short calls), and without a key the agent runs in mock mode,
+which also costs nothing. The README states the cost plainly because the
+judges run it themselves: free tier, mock mode available, no paid account
+needed.
 
 ## Keenable (second source, optional)
 

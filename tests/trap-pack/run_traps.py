@@ -94,11 +94,21 @@ def main() -> int:
         "",
     ]
     # Keep the scoring notes and earlier run tables; the runner only
-    # prepends the newest run.
+    # prepends the newest run. It also keeps the human-scored "Current
+    # result" block, which sits above the run tables and states the
+    # latest score — otherwise a reader could mistake an old score for
+    # the current one. The runner never scores anything itself.
     scoring = ""
     old_runs = ""
+    current = ""
     if RESULTS_PATH.exists():
         old_text = RESULTS_PATH.read_text(encoding="utf-8")
+        cmarker = "\n## Current result"
+        if cmarker in old_text:
+            start = old_text.index(cmarker)
+            rest = old_text[start:]
+            end = rest.index("\n## Run ") if "\n## Run " in rest else len(rest)
+            current = rest[:end].rstrip("\n")
         marker = "\n## Scoring"
         if marker in old_text:
             scoring = old_text[old_text.index(marker):]
@@ -108,6 +118,9 @@ def main() -> int:
         run_marker = "\n## Run "
         if run_marker in body:
             old_runs = body[body.index(run_marker):]
+    if current:
+        lines.append(current)
+        lines.append("")
     lines += [
         f"## Run {trace.run_id}",
         "",
