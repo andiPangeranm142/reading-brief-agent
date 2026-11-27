@@ -72,7 +72,13 @@ def _split_summary(text: str) -> dict:
         idx += 2
     return {k: re.sub(r"\s+", " ", v).strip() for k, v in parts.items()}
 
-_SENTENCE_RE = re.compile(r"[^.!?]+[.!?]")
+# A sentence ends at . ! or ? followed by whitespace and a capital
+# letter (or the end of the text). A bare "any punctuation" split
+# chops sentences at decimal points — "AUROC 0.92" became "AUROC 0."
+# with the rest of the sentence lost — and abstracts are full of
+# decimals, so the boundary has to know that a digit is not a new
+# sentence.
+_SENTENCE_RE = re.compile(r".+?[.!?](?=\s+[A-Z]|\s*$)")
 
 
 def mock_summary(paper: dict) -> dict:

@@ -142,6 +142,10 @@ python3 -m unittest discover -s tests -v
 - `tests/test_brief.py` — the weekly brief on an empty queue and on due/overdue/new counts.
 - `tests/test_library.py` — add/seen, re-add never duplicates, queue ordered by deadline.
 - `tests/test_dashboard.py` — renders on a fresh directory and on a finished run.
+- `tests/test_summarize.py` — the mock extractive summary and the label splitter for model replies.
+- `tests/test_dataquality.py` — per-line defect reports on small synthetic CSV and JSON inputs.
+- `tests/test_keenable.py` — 402 is never retried, 429 retries once after Retry-After (urllib mocked).
+- `tests/test_run.py` — one full run end to end in a temp dir, plus a pre-armed STOP flag halting with code 3.
 
 ## Keenable (second source, optional)
 

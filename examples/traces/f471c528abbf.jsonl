@@ -1,0 +1,4 @@
+{"ts": "2026-11-27T21:24:36+00:00", "run_id": "f471c528abbf", "event": "brief-refiled", "arxiv_id": "2611.30583", "path": "briefs/2611.30583.json", "reason": "mock sentence-split fix: decimal points no longer cut sentences"}
+{"ts": "2026-11-27T21:24:36+00:00", "run_id": "f471c528abbf", "event": "brief-refiled", "arxiv_id": "2611.25583", "path": "briefs/2611.25583.json", "reason": "mock sentence-split fix: decimal points no longer cut sentences"}
+{"ts": "2026-11-27T21:24:36+00:00", "run_id": "f471c528abbf", "event": "brief-refiled", "arxiv_id": "2611.34934", "path": "briefs/2611.34934.json", "reason": "mock sentence-split fix: decimal points no longer cut sentences"}
+{"ts": "2026-11-27T21:24:36+00:00", "run_id": "f471c528abbf", "event": "brief-refiled", "arxiv_id": "2611.34935", "path": "briefs/2611.34935.json", "reason": "mock sentence-split fix: decimal points no longer cut sentences"}
