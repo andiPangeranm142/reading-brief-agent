@@ -10,6 +10,7 @@ traces/
 briefs/
 !examples/traces/
 !examples/briefs/
+!tests/trap-pack/traces/
 dashboard/index.html
 __pycache__/
 *.pyc
