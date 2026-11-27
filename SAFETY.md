@@ -22,11 +22,11 @@ The summariser prompt is built by the code, not by fetched text. Fetched
 content is inserted only as a quoted block labelled as untrusted data, and
 the model is instructed to summarise that block and nothing else.
 
-## 2. The agent only talks to two hosts
+## 2. The agent only talks to four hosts
 
-**What the code does** (`agent/ingest.py`, `agent/summarize.py`): all
+**What the code does** (`agent/ingest.py`, `agent/summarize.py`, `agent/keenable.py`): all
 outgoing HTTP goes through one helper that checks the URL against an
-allowlist — `export.arxiv.org`, `arxiv.org`, `openrouter.ai`. Anything
+allowlist — `export.arxiv.org`, `arxiv.org`, `openrouter.ai`, `api.keenable.ai`. Anything
 else is refused before a connection is made, and the refusal is logged.
 There is no generic fetch, no following links found in fetched content,
 and no code path that sends email, posts, or calls a webhook.

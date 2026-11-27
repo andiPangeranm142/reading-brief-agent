@@ -17,7 +17,8 @@ from .brief import build_weekly
 from .config import ROOT, load_config
 from .deadlines import read_by_date
 from .firewall import scan
-from .ingest import fetch_latest
+from .ingest import fetch_by_ids, fetch_latest
+from .keenable import find_arxiv_papers
 from .killswitch import STOP_EXIT_CODE, KillSwitch
 from .library import Library
 from .summarize import summarise
@@ -66,6 +67,35 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
                 "fetch-empty",
                 detail="arXiv returned no papers for these categories; check the query",
             )
+
+        # Second source: Keenable nominates recent arXiv papers its index
+        # saw. Best effort — a failure here never fails the run, and
+        # every candidate is verified through arXiv before it is used.
+        if cfg.keenable_enabled:
+            try:
+                nominated = find_arxiv_papers(cfg, cfg.categories)
+                trace.event(
+                    "keenable-ok",
+                    mode=cfg.keenable_mode,
+                    detail=f"{len(nominated)} candidates",
+                )
+                known = {p.arxiv_id.split("v")[0] for p in papers}
+                fresh = [
+                    i for i in nominated if i.split("v")[0] not in known
+                ]
+                if fresh:
+                    extra = fetch_by_ids(fresh)
+                    trace.event(
+                        "keenable-merged",
+                        detail=f"{len(extra)} verified from arXiv",
+                    )
+                    papers = papers + extra
+            except Exception as exc:  # noqa: BLE001 - second source is optional
+                trace.event(
+                    "keenable-skipped",
+                    mode=cfg.keenable_mode,
+                    detail=f"{type(exc).__name__}: {str(exc)[:160]}",
+                )
 
         filed = 0
         skipped = 0

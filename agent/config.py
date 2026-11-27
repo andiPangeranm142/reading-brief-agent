@@ -42,6 +42,8 @@ class Config:
     openrouter_api_key: str = ""
     openrouter_model: str = DEFAULT_MODELS[0]
     openrouter_models: list = field(default_factory=lambda: list(DEFAULT_MODELS))
+    keenable_api_key: str = ""
+    keenable_keyless: bool = False
     mock: bool = False
     categories: list = field(default_factory=lambda: ["cs.AI", "cs.CL"])
     max_papers_per_run: int = 5
@@ -52,6 +54,18 @@ class Config:
     def live_summaries(self) -> bool:
         """True only when a key is present and mock mode is off."""
         return bool(self.openrouter_api_key) and not self.mock
+
+    @property
+    def keenable_enabled(self) -> bool:
+        """Second source on when a key is set, or keyless is opted in.
+        Keyless queries are logged by Keenable, so it is never silent."""
+        return bool(self.keenable_api_key) or self.keenable_keyless
+
+    @property
+    def keenable_mode(self) -> str:
+        if self.keenable_api_key:
+            return "keyed"
+        return "keyless" if self.keenable_keyless else "off"
 
 
 def load_config(root: Path = ROOT, mock_override: bool | None = None) -> Config:
@@ -75,6 +89,8 @@ def load_config(root: Path = ROOT, mock_override: bool | None = None) -> Config:
         openrouter_api_key=os.environ.get("OPENROUTER_API_KEY", "").strip(),
         openrouter_model=models[0],
         openrouter_models=models,
+        keenable_api_key=os.environ.get("KEENABLE_API_KEY", "").strip(),
+        keenable_keyless=os.environ.get("KEENABLE_KEYLESS", "").strip() == "1",
         mock=mock,
         categories=categories or ["cs.AI", "cs.CL"],
         max_papers_per_run=int(os.environ.get("MAX_PAPERS_PER_RUN", "5")),

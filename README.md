@@ -17,7 +17,10 @@ Built for the Agentware hackathon, Research & Study track.
 
 1. Fetches the latest arXiv listings for `cs.AI` and `cs.CL` (or the
    categories in your `.env`).
-2. Drops anything already in the library, so you never get the same paper twice.
+2. Asks Keenable web search for recent arXiv papers the feed may have
+   missed, when it is set up (see below). Keenable only nominates
+   candidates — every one is verified through arXiv before it is used.
+3. Drops anything already in the library, so you never get the same paper twice.
 3. Reads each new abstract and writes a brief: what the paper claims, the
    numbers it reports, what it does not do, and where to read it. Every number
    in the brief links back to its arXiv page.
@@ -122,3 +125,15 @@ A run with live summaries costs nothing on OpenRouter's free tier. A test
 run is a handful of short calls. The README states the cost plainly because
 the judges run it themselves: free tier, mock mode available, no paid
 account needed.
+
+## Keenable (second source, optional)
+
+The agent can also ask Keenable web search for recent arXiv papers the
+RSS feed may have missed. Set `KEENABLE_API_KEY` in `.env` (get a key at
+https://app.keenable.ai/console/api-keys — the free plan includes
+100,000 requests a month). Without a key, set `KEENABLE_KEYLESS=1` to
+use keyless search (1,000 requests an hour per IP, shared); keyless
+queries are logged by Keenable, so that stays opt-in. Either way the
+agent only takes `arxiv.org/abs` links from the results and verifies
+each candidate through arXiv itself. If Keenable is off or fails, the
+run carries on with RSS alone and says so in the trace.

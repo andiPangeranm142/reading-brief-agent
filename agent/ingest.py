@@ -7,6 +7,7 @@ connection is made, and the refusal is logged by the caller.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,7 +15,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime
 
-ALLOWED_HOSTS = {"export.arxiv.org", "arxiv.org", "openrouter.ai", "api.openrouter.ai"}
+ALLOWED_HOSTS = {"export.arxiv.org", "arxiv.org", "openrouter.ai", "api.openrouter.ai", "api.keenable.ai"}
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 USER_AGENT = "ReadingBriefAgent/0.1 (Agentware hackathon; contact: andijiphone@gmail.com)"
 
@@ -120,6 +121,18 @@ def parse_atom(feed: bytes) -> list[Paper]:
 
 def fetch_latest(categories: list[str], max_results: int = 10) -> list[Paper]:
     url = arxiv_query_url(categories, max_results)
+    return parse_atom(fetch(url))
+
+
+def fetch_by_ids(arxiv_ids: list[str]) -> list[Paper]:
+    """Fetch specific papers by id — used to verify candidates another
+    source nominated. Only ids matching the arXiv pattern are fetched."""
+    clean = [i for i in arxiv_ids if re.match(r"^\d{4}\.\d{4,5}(v\d+)?$", i)]
+    if not clean:
+        return []
+    url = (
+        "https://export.arxiv.org/api/query?id_list=" + ",".join(clean)
+    )
     return parse_atom(fetch(url))
 
 
