@@ -81,7 +81,7 @@ present preprint claims as settled fact.
 from the environment at runtime. `.env.example` holds placeholders only.
 The trace writer redacts anything that looks like a key before writing.
 The key is never printed, never logged, and never sent anywhere except the
-OpenRouter API over HTTPS.
+API it belongs to (OpenRouter, or Keenable when that key is set), over HTTPS.
 
 ## 8. What the agent cannot do (known limits)
 

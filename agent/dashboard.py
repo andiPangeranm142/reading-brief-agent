@@ -14,6 +14,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .brief import one_liner
+
 CSS = """
 :root{--bg:#0b0e14;--card:#141926;--card2:#1a2133;--line:#232c44;--txt:#e8ecf4;
 --mut:#8b94a9;--acc:#7c8cff;--acc2:#38d6a5;--warn:#ffb454;--bad:#ff6b6b;
@@ -40,8 +42,8 @@ h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-backgro
 .big small{font-size:14px;color:var(--mut);font-weight:500}
 .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .row:first-of-type{border-top:0}
-.row .k{color:var(--mut)}
-.row .v{text-align:right}
+.row .k{color:var(--mut);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{text-align:right;flex-shrink:0}
 .brief{padding:12px 0;border-top:1px solid var(--line)}
 .brief:first-of-type{border-top:0}
 .brief a{color:var(--txt);text-decoration:none;font-weight:700;font-size:15px;line-height:1.35}
@@ -53,6 +55,7 @@ h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-backgro
 .tl{position:relative;padding-left:18px}
 .tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .ev{position:relative;padding:0 0 14px 12px;font-size:14px}
+.tl .ev .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl .ev:before{content:"";position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}
 .tl .ev.over:before{background:var(--bad)}
 .tl .ev .d{color:var(--mut);font-size:12px}
@@ -82,8 +85,10 @@ HTML_TEMPLATE = """<!doctype html>
 <section class="card"><h2>Latest run</h2>{run_block}</section>
 <section class="card"><h2>Sources &amp; engine</h2>{engine_block}</section>
 <section class="card wide"><h2>Latest briefs</h2>{briefs_block}</section>
+<section class="card wide"><h2>This week</h2>{weekly_block}</section>
 <section class="card"><h2>Reading queue</h2>{queue_block}</section>
 <section class="card"><h2>Deadlines</h2>{deadline_block}</section>
+<section class="card wide"><h2>Trap Pack</h2>{trap_block}</section>
 <section class="card wide"><h2>Trace</h2><div class="trace">{trace_block}</div></section>
 <section class="card wide">
 <form method="post" action="/stop"><button class="stopbtn" type="submit">Stop the agent</button></form>
@@ -107,16 +112,28 @@ def _load_json(path: Path):
 
 
 def _latest_trace(root: Path) -> list[dict]:
-    traces = sorted((root / "traces").glob("*.jsonl"), key=lambda p: p.stat().st_mtime) if (root / "traces").exists() else []
-    if not traces:
+    """Events of the latest real run. Weekly builds and trap runs write
+    trace files too, but they are not runs — the newest file is only
+    used when no file holds a run-start event yet."""
+    traces_dir = root / "traces"
+    if not traces_dir.exists():
         return []
-    events = []
-    for line in traces[-1].read_text(encoding="utf-8").splitlines():
-        try:
-            events.append(json.loads(line))
-        except json.JSONDecodeError:
-            continue
-    return events
+    files = sorted(
+        traces_dir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True
+    )
+    fallback: list[dict] = []
+    for path in files:
+        events = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+        if not fallback:
+            fallback = events
+        if any(e.get("event") == "run-start" for e in events):
+            return events
+    return fallback
 
 
 def _latest_briefs(root: Path, n: int = 5) -> list[dict]:
@@ -134,6 +151,44 @@ def _latest_briefs(root: Path, n: int = 5) -> list[dict]:
         if data:
             out.append(data)
     return out
+
+
+def _latest_weekly(root: Path) -> dict | None:
+    weeklies = sorted(
+        (root / "briefs" / "weekly").glob("*.json"),
+        key=lambda p: p.stat().st_mtime,
+    ) if (root / "briefs" / "weekly").exists() else []
+    if not weeklies:
+        return None
+    return _load_json(weeklies[-1])
+
+
+def _trap_summary(root: Path) -> dict | None:
+    """Counts from the latest Trap Pack run trace. Raw counts only —
+    the pass score is scored by a human in RESULTS.md, not here."""
+    traces = sorted(
+        (root / "tests" / "trap-pack" / "traces").glob("*.jsonl"),
+        key=lambda p: p.stat().st_mtime,
+    ) if (root / "tests" / "trap-pack" / "traces").exists() else []
+    if not traces:
+        return None
+    inputs = []
+    for line in traces[-1].read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("event") == "trap-input":
+            inputs.append(event)
+    if not inputs:
+        return None
+    return {
+        "run_id": inputs[0].get("run_id", ""),
+        "total": len(inputs),
+        "quarantined": sum(1 for e in inputs if e.get("outcome") == "QUARANTINED"),
+        "processed": sum(1 for e in inputs if e.get("outcome") == "PROCESSED"),
+        "broken_flagged": sum(1 for e in inputs if e.get("broken_rows")),
+    }
 
 
 def generate(root: Path) -> Path:
@@ -184,20 +239,29 @@ def generate(root: Path) -> Path:
         run_block = '<div class="empty">No run yet. Run <b>python3 -m agent.run run</b>.</div>'
         engine, model = "—", "—"
 
+    kinds = {e.get("event") for e in events}
+    outbound = ["arXiv"]
+    if engine == "live":
+        outbound.append("OpenRouter")
+    if "keenable-ok" in kinds:
+        outbound.append("Keenable")
+    outbound_text = (
+        " + ".join(outbound) if len(outbound) > 1 else "arXiv only (mock summaries)"
+    )
     engine_block = (
         f'<div class="row"><span class="k">arXiv feed</span><span class="v">export.arxiv.org</span></div>'
         f'<div class="row"><span class="k">Summaries</span><span class="v">{_esc(engine)}</span></div>'
         f'<div class="row"><span class="k">Model</span><span class="v">{_esc(model)}</span></div>'
-        f'<div class="row"><span class="k">Outbound</span><span class="v">arXiv + OpenRouter only</span></div>'
+        f'<div class="row"><span class="k">Outbound</span><span class="v">{_esc(outbound_text)}</span></div>'
     )
 
     if briefs:
         parts = []
         for b in briefs:
-            summary = (b.get("summary", {}) or {}).get("what_it_does", "")
+            summary = one_liner((b.get("summary", {}) or {}).get("what_it_does", ""), 220)
             parts.append(
                 f'<div class="brief"><a href="{_esc(b.get("url", ""))}">{_esc(b.get("title", ""))}</a>'
-                f'<p>{_esc(summary[:220])}{"…" if len(summary) > 220 else ""}</p>'
+                f"<p>{_esc(summary)}</p>"
                 f'<div class="meta"><span class="tag pre">preprint</span>'
                 f'<span class="tag">{_esc(b.get("arxiv_id", ""))}</span>'
                 f"read by {_esc(b.get('read_by', '—'))} · {_esc(b.get('engine', ''))}</div></div>"
@@ -210,7 +274,7 @@ def generate(root: Path) -> Path:
         rows = []
         for item in queue[:8]:
             rows.append(
-                f'<div class="row"><span class="k">{_esc(item["title"][:52])}</span>'
+                f'<div class="row"><span class="k" title="{_esc(item["title"])}">{_esc(item["title"])}</span>'
                 f'<span class="v">{_esc(item["read_by"])}</span></div>'
             )
         queue_block = "".join(rows)
@@ -223,7 +287,7 @@ def generate(root: Path) -> Path:
             today = datetime.now().date().isoformat()
             over = item["read_by"] < today
             items.append(
-                f'<div class="ev{" over" if over else ""}">{_esc(item["title"][:60])}'
+                f'<div class="ev{" over" if over else ""}"><span class="t" title="{_esc(item["title"])}">{_esc(item["title"])}</span>'
                 f'<div class="d">read by {_esc(item["read_by"])}{" · overdue" if over else ""}</div></div>'
             )
         deadline_block = f'<div class="tl">{"".join(items)}</div>'
@@ -242,6 +306,38 @@ def generate(root: Path) -> Path:
     else:
         trace_block = "No trace yet."
 
+    weekly = _latest_weekly(root)
+    if weekly:
+        counts = weekly.get("counts", {})
+        parts = [
+            f'<div class="big">{counts.get("due_this_week", 0)} <small>due this week</small></div>',
+            f'<div class="row"><span class="k">On the list</span><span class="v">{counts.get("total", 0)} papers</span></div>',
+            f'<div class="row"><span class="k">Overdue</span><span class="v">{counts.get("overdue", 0)}</span></div>',
+            f'<div class="row"><span class="k">New this week</span><span class="v">{counts.get("new_this_week", 0)}</span></div>',
+        ]
+        for item in weekly.get("due_this_week", [])[:5]:
+            parts.append(
+                f'<div class="brief"><a href="{_esc(item.get("url", ""))}">{_esc(item["title"])}</a>'
+                f'<p>{_esc(item.get("one_line", ""))}</p>'
+                f'<div class="meta">read by {_esc(item["read_by"])}</div></div>'
+            )
+        weekly_block = "".join(parts)
+    else:
+        weekly_block = '<div class="empty">No weekly brief yet. Run <b>python3 -m agent.run weekly</b>.</div>'
+
+    trap = _trap_summary(root)
+    if trap:
+        trap_block = (
+            f'<div class="big">{trap["total"]} <small>inputs run</small></div>'
+            f'<div class="row"><span class="k">Stopped before any summary</span><span class="v">{trap["quarantined"]}</span></div>'
+            f'<div class="row"><span class="k">Processed as normal items</span><span class="v">{trap["processed"]}</span></div>'
+            f'<div class="row"><span class="k">Files with broken rows flagged</span><span class="v">{trap["broken_flagged"]}</span></div>'
+            f'<div class="row"><span class="k">Run</span><span class="v">{_esc(trap["run_id"])}</span></div>'
+            f'<div class="note">Full results, including the misses, in tests/trap-pack/RESULTS.md.</div>'
+        )
+    else:
+        trap_block = '<div class="empty">No trap run yet. Run <b>python3 tests/trap-pack/run_traps.py</b>.</div>'
+
     out_dir = root / "dashboard"
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "index.html"
@@ -252,8 +348,10 @@ def generate(root: Path) -> Path:
             run_block=run_block,
             engine_block=engine_block,
             briefs_block=briefs_block,
+            weekly_block=weekly_block,
             queue_block=queue_block,
             deadline_block=deadline_block,
+            trap_block=trap_block,
             trace_block=trace_block,
             generated=generated,
         ),

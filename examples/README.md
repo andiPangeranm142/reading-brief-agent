@@ -44,5 +44,8 @@ kept working and filed honest mock briefs instead of failing the run.
 
 ## Weekly brief
 
-`briefs/weekly/2026-W48.json` is the reading brief the same run
-produced from the library: 10 papers due this week, none overdue.
+`briefs/weekly/2026-W48.json` (and the readable `2026-W48.md` next to
+it) is the reading brief built from the library after that run: 15
+papers due this week, none overdue, all 15 new since 20 Nov. Each paper
+carries a one-line summary and a link, so the list reads on its own
+without opening every brief.
