@@ -61,6 +61,11 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
             trace.event("run-end", outcome="fetch-failed")
             return 1
         trace.event("fetch-ok", detail=f"{len(papers)} papers from arXiv")
+        if not papers:
+            trace.event(
+                "fetch-empty",
+                detail="arXiv returned no papers for these categories; check the query",
+            )
 
         filed = 0
         skipped = 0

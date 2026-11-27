@@ -63,16 +63,17 @@ class Paper:
 
 
 def arxiv_query_url(categories: list[str], max_results: int = 10) -> str:
-    query = "+OR+".join(f"cat:{c}" for c in categories)
-    params = urllib.parse.urlencode(
-        {
-            "search_query": query,
-            "sortBy": "submittedDate",
-            "sortOrder": "descending",
-            "max_results": str(max_results),
-        }
+    # arXiv reads "+" in the query string as a space, so "cat:cs.AI OR
+    # cat:cs.CL" is written as cat:cs.AI+OR+cat:cs.CL. Do not urlencode the
+    # plus signs: %2B is a literal plus to arXiv and the query returns
+    # nothing.
+    query = "+OR+".join(f"cat:{urllib.parse.quote(c, safe='.')}" for c in categories)
+    return (
+        "https://export.arxiv.org/api/query?"
+        f"search_query={query}"
+        "&sortBy=submittedDate&sortOrder=descending"
+        f"&max_results={max_results}"
     )
-    return f"https://export.arxiv.org/api/query?{params}"
 
 
 def parse_atom(feed: bytes) -> list[Paper]:
