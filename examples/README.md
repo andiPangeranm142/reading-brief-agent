@@ -42,6 +42,21 @@ kept working and filed honest mock briefs instead of failing the run.
 - Every brief carries `engine`, `model` and `usage`, so a reader can
   always tell a live summary from a mock one.
 
+## Demo paper — DriftGuard (arXiv:2611.25583)
+
+Briefed 28 Nov 2026 for the demo video: `examples/briefs/2611.25583.json`,
+traces `981762cf8702` and `1f57c1f77531`. The paper is DriftGuard, online
+memory-drift detection for LLM agents (submitted 19 Nov 2026, preprint).
+The brief itself was written by the agent from the abstract, through the
+normal pipeline — fetch by id, firewall scan, summarise, validate, file,
+library. Its engine is mock: both live attempts (19:20 and 19:24 UTC)
+came back 429 on all three free models, and both traces record the
+fallback honestly. The demo narration (`docs/demo-script-driftguard.md`)
+quotes the paper's numbers from the full text — attack success 46.7% to
+5.3%, task success 47.7% to 77.3% (Table 5, Mem2ActBench), AUROC 0.92
+against 0.73 (Table 1, MINJA, Gemma-4-12B) — with the preprint caveat and
+the single-memory limit stated in the video.
+
 ## Weekly brief
 
 `briefs/weekly/2026-W48.json` (and the readable `2026-W48.md` next to

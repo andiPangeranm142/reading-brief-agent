@@ -1,0 +1,44 @@
+{
+  "arxiv_id": "2611.25583",
+  "title": "DriftGuard: Online Memory-Drift Detection via Causal Attribution for LLM Agents",
+  "authors": [
+    "Licheng Pan",
+    "Yuzhou Chen",
+    "Zhixuan Chu",
+    "Yichen Sun",
+    "Han Zheng",
+    "Zhiyu Wang",
+    "Hao Wang",
+    "Yan Wang",
+    "Bingyu Zhu",
+    "Haiwen Hong",
+    "Longtao Huang",
+    "Kui Ren"
+  ],
+  "published": "2026-11-19",
+  "url": "https://arxiv.org/abs/2611.25583",
+  "preprint": true,
+  "summary": {
+    "what_it_does": "Large language model (LLM) agents rely on persistent memory to plan tool calls and complete multi-step tasks, which exposes them to memory drift: an adversarial or misleading memory alters the execution path and final outcome. In this work, we investigate online memory-drift detection, which estimates each retrieved memory's causal contribution to potential drift at serving time.",
+    "numbers": "The abstract reports no headline numbers.",
+    "limits": "(1) Content-level features are insufficient for causal memory-drift attribution, as perplexity or retrieval relevance alone cannot determine which retrieved memory would change agent behavior if neutralized; (2) Counterfactual attribution is prohibitively expensive for online detection, as it requires replaying downstream agent and tool execution for each candidate memory, exceeding real-time serving budgets. To address these challenges, we propose DriftGuard, a two-stage framework that decouples offline causal supervision from online estimation."
+  },
+  "claims": [
+    {
+      "text": "Large language model (LLM) agents rely on persistent memory to plan tool calls and complete multi-step tasks, which exposes them to memory drift: an adversarial or misleading memory alters the execution path and final outcome. In this work, we investigate online memory-drift detection, which estimates each retrieved memory's causal contribution to potential drift at serving time.",
+      "source": "https://arxiv.org/abs/2611.25583"
+    },
+    {
+      "text": "The abstract reports no headline numbers.",
+      "source": "https://arxiv.org/abs/2611.25583"
+    },
+    {
+      "text": "(1) Content-level features are insufficient for causal memory-drift attribution, as perplexity or retrieval relevance alone cannot determine which retrieved memory would change agent behavior if neutralized; (2) Counterfactual attribution is prohibitively expensive for online detection, as it requires replaying downstream agent and tool execution for each candidate memory, exceeding real-time serving budgets. To address these challenges, we propose DriftGuard, a two-stage framework that decouple",
+      "source": "https://arxiv.org/abs/2611.25583"
+    }
+  ],
+  "read_by": "2026-11-26",
+  "engine": "mock",
+  "model": "mock-extractive-v1",
+  "usage": {}
+}

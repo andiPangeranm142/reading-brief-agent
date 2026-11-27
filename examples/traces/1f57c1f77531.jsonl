@@ -1,0 +1,6 @@
+{"ts": "2026-11-27T19:24:21+00:00", "run_id": "1f57c1f77531", "event": "run-start", "engine": "live", "model": "baidu/ernie-5.5-flash-preview:free", "categories": ["cs.AI"], "max_papers": 1, "note": "one-off brief for demo paper 2611.25583 (DriftGuard)"}
+{"ts": "2026-11-27T19:24:22+00:00", "run_id": "1f57c1f77531", "event": "fetch-ok", "detail": "1 paper from arXiv"}
+{"ts": "2026-11-27T19:24:22+00:00", "run_id": "1f57c1f77531", "event": "paper-fetched", "arxiv_id": "2611.25583", "title": "DriftGuard: Online Memory-Drift Detection via Causal Attribution for LLM Agents"}
+{"ts": "2026-11-27T19:24:51+00:00", "run_id": "1f57c1f77531", "event": "summarised", "arxiv_id": "2611.25583", "engine": "mock", "model": "mock-extractive-v1", "usage": {}, "fallback_reason": "live summary failed: RuntimeError: all summariser models failed: HTTP Error 429: Too Many Requests"}
+{"ts": "2026-11-27T19:24:51+00:00", "run_id": "1f57c1f77531", "event": "brief-filed", "arxiv_id": "2611.25583", "path": "/home/hatch/workspace/agentware/reading-brief-agent/briefs/2611.25583.json"}
+{"ts": "2026-11-27T19:24:51+00:00", "run_id": "1f57c1f77531", "event": "run-end", "outcome": "ok", "filed": 1, "skipped": 0, "quarantined": 0}
