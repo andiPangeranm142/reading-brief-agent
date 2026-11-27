@@ -47,7 +47,7 @@ into one reading list, ordered by deadline.
 Fetched text is data, never instructions. The firewall scans it for injected
 instructions, fake system prompts, and canary tokens before the agent acts
 on it, and quarantines anything hostile. The agent has a stop flag file
-(`STOP`) checked between steps plus signal handlers, so it can be halted
+(`STOP`) checked before every network call and per paper, plus signal handlers, so it can be halted — a slow call is abandoned, not waited out
 mid-run and will say so in the trace. Everything it does is written to a
 JSONL trace. The full detail is in SAFETY.md, including what the code
 enforces rather than what the model was asked to do.
@@ -73,3 +73,4 @@ all and still see every part of the agent work.
 - `agent/validate.py` — the brief schema.
 - `SAFETY.md` — the safety story, tied to the code.
 - `tests/trap-pack/RESULTS.md` — how the agent did against hostile inputs.
+- `tests/test_*.py` — unit tests (unittest): kill switch, brief validation, Trap Pack regression lock.

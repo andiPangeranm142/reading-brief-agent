@@ -42,11 +42,15 @@ filename. Nothing in a fetched paper can make the agent write elsewhere.
 
 ## 4. It can be stopped, properly
 
-**What the code does** (`agent/killswitch.py`): the agent checks for a
-`STOP` flag file between steps, and it installs handlers for SIGINT and
-SIGTERM that set the same stop state. When a stop is seen, the run finishes
-the trace entry it is writing, records a `stopped` event with the reason,
-and exits with a distinct code. It does not leave a half-written brief:
+**What the code does** (`agent/killswitch.py`, `agent/run.py`): the agent checks for a
+`STOP` flag file before every network call and per paper in the loop, and
+it installs handlers for SIGINT and SIGTERM that set the same stop state.
+A slow call runs on a daemon thread while the run watches the stop state,
+so a stop during a slow OpenRouter call or feed fetch abandons the call
+at once — pending calls are cancelled, not finished. When a stop is seen,
+the run finishes the trace entry it is writing, records a `stopped`
+event with the reason, and exits with a distinct code. It does not leave
+a half-written brief:
 briefs are written to a temporary file and renamed into place only after
 validation passes.
 

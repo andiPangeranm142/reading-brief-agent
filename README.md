@@ -116,6 +116,7 @@ agent/            the agent (standard library only)
 briefs/           one JSON brief per paper, plus weekly briefs
 library/          sqlite library (created on first run)
 traces/           one JSONL trace per run
+tests/            unit tests (unittest, standard library only)
 tests/trap-pack/  trap inputs, runner, results
 ```
 
@@ -126,6 +127,16 @@ handful of short calls), and without a key the agent runs in mock mode,
 which also costs nothing. The README states the cost plainly because the
 judges run it themselves: free tier, mock mode available, no paid account
 needed.
+
+## Tests
+
+Unit tests, standard library only — no network, no keys:
+
+python3 -m unittest discover -s tests -v
+
+- `tests/test_killswitch.py` — the stop flag, the stop state, and a slow call abandoned promptly on stop.
+- `tests/test_validate.py` — a valid brief passes; every broken shape is rejected with a named problem.
+- `tests/test_trap_regression.py` — locks the Trap Pack score at 20 pass, 0 partial, 0 fail, one line per file. If the firewall regresses, this fails first.
 
 ## Keenable (second source, optional)
 

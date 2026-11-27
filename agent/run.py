@@ -1,7 +1,8 @@
 """The run: fetch, dedupe, screen, summarise, validate, file, trace.
 
-One job, done in order, with the kill switch checked between steps and
-every decision written to the trace.
+One job, done in order, with the kill switch checked before every
+network call and per paper in the loop, and every decision written to
+the trace.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from .deadlines import read_by_date
 from .firewall import scan
 from .ingest import fetch_by_ids, fetch_latest
 from .keenable import find_arxiv_papers
-from .killswitch import STOP_EXIT_CODE, KillSwitch
+from .killswitch import STOP_EXIT_CODE, KillSwitch, Stopped
 from .library import Library
 from .summarize import summarise
 from .trace import Trace, utcnow
@@ -56,7 +57,13 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
             return STOP_EXIT_CODE
 
         try:
-            papers = fetch_latest(cfg.categories, cfg.max_papers_per_run * 2)
+            papers = ks.call(
+                fetch_latest, cfg.categories, cfg.max_papers_per_run * 2
+            )
+        except Stopped:
+            trace.event("stopped", reason=ks.reason)
+            trace.event("run-end", outcome="stopped", filed=0)
+            return STOP_EXIT_CODE
         except Exception as exc:  # noqa: BLE001 - fetch failure ends the run, logged
             trace.event("fetch-failed", detail=f"{type(exc).__name__}: {exc}")
             trace.event("run-end", outcome="fetch-failed")
@@ -73,7 +80,7 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
         # every candidate is verified through arXiv before it is used.
         if cfg.keenable_enabled:
             try:
-                nominated = find_arxiv_papers(cfg, cfg.categories)
+                nominated = ks.call(find_arxiv_papers, cfg, cfg.categories)
                 trace.event(
                     "keenable-ok",
                     mode=cfg.keenable_mode,
@@ -84,12 +91,16 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
                     i for i in nominated if i.split("v")[0] not in known
                 ]
                 if fresh:
-                    extra = fetch_by_ids(fresh)
+                    extra = ks.call(fetch_by_ids, fresh)
                     trace.event(
                         "keenable-merged",
                         detail=f"{len(extra)} verified from arXiv",
                     )
                     papers = papers + extra
+            except Stopped:
+                trace.event("stopped", reason=ks.reason)
+                trace.event("run-end", outcome="stopped", filed=0)
+                return STOP_EXIT_CODE
             except Exception as exc:  # noqa: BLE001 - second source is optional
                 trace.event(
                     "keenable-skipped",
@@ -132,7 +143,12 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
                 trace.event("run-end", outcome="stopped", filed=filed)
                 return STOP_EXIT_CODE
 
-            summary = summarise(cfg, paper.to_dict())
+            try:
+                summary = ks.call(summarise, cfg, paper.to_dict())
+            except Stopped:
+                trace.event("stopped", reason=ks.reason)
+                trace.event("run-end", outcome="stopped", filed=filed)
+                return STOP_EXIT_CODE
             trace.event(
                 "summarised",
                 arxiv_id=paper.arxiv_id,
@@ -224,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "stop":
         ks = KillSwitch(ROOT)
         ks.arm_flag("stopped via CLI")
-        print("Stop flag written. The agent will halt between steps.")
+        print("Stop flag written. The agent halts before its next call and abandons a slow one.")
         return 0
     return 2
 

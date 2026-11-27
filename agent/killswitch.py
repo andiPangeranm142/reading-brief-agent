@@ -1,5 +1,7 @@
-"""Kill switch: a STOP flag file checked between steps, plus signal
-handlers so SIGINT/SIGTERM stop a run cleanly mid-flight.
+"""Kill switch: a STOP flag file checked before every network call and
+per paper in the loop, plus signal handlers so SIGINT/SIGTERM stop a
+run cleanly mid-flight. A slow call is abandoned when stop is
+requested — pending calls are cancelled, not finished.
 
 Stopping is a normal outcome, not a crash: the run records a `stopped`
 event in the trace and exits with code 3.
@@ -13,6 +15,10 @@ from pathlib import Path
 
 STOP_FILENAME = "STOP"
 STOP_EXIT_CODE = 3
+
+
+class Stopped(Exception):
+    """Raised when a stop is requested while waiting on a slow call."""
 
 
 class KillSwitch:
@@ -50,6 +56,36 @@ class KillSwitch:
         if self.flag_path.exists():
             self.request_stop("STOP flag file present")
         return self._stop.is_set()
+
+    def call(self, fn, *args, **kwargs):
+        """Run fn on a daemon thread; abandon it promptly on stop.
+
+        A blocking network call cannot be interrupted from outside, so
+        it runs on a daemon thread while this thread watches the stop
+        state in short slices. If stop is requested, Stopped is raised
+        right away and the run records `stopped` instead of waiting
+        out the call. The abandoned thread is a daemon: it dies with
+        the process, and nothing it returns is ever used.
+        """
+        if self.check():
+            raise Stopped(self.reason or "stop requested")
+        result: dict = {}
+
+        def _target() -> None:
+            try:
+                result["value"] = fn(*args, **kwargs)
+            except BaseException as exc:  # noqa: BLE001 - re-raised below
+                result["error"] = exc
+
+        worker = threading.Thread(target=_target, daemon=True)
+        worker.start()
+        while worker.is_alive():
+            worker.join(timeout=0.2)
+            if self.check():
+                raise Stopped(self.reason or "stop requested")
+        if "error" in result:
+            raise result["error"]
+        return result.get("value")
 
     def arm_flag(self, reason: str = "stopped via CLI") -> Path:
         """Write the STOP flag file (what the CLI and dashboard button do)."""

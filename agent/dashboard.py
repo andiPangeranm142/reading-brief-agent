@@ -1,5 +1,7 @@
 """Dashboard: live monitoring. One generated HTML file, served by the
-standard library. Mobile-first — it has to read well on a phone.
+standard library. Mobile-first — it has to read well on a phone. The
+served page refreshes every few seconds and re-reads the trace being
+written, so it shows a run while it is happening.
 
 The dashboard shows only what matters: agent status, the last run, the
 briefs, the reading queue, deadlines, source/engine status, and the trace.
@@ -73,6 +75,7 @@ footer{margin-top:28px;color:var(--mut);font-size:12px;text-align:center}
 HTML_TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="3">
 <title>Reading Brief Agent</title>
 <style>{css}</style></head>
 <body><div class="wrap">
@@ -93,7 +96,7 @@ HTML_TEMPLATE = """<!doctype html>
 <section class="card wide"><h2>Trace</h2><div class="trace">{trace_block}</div></section>
 <section class="card wide">
 <form method="post" action="/stop"><button class="stopbtn" type="submit">Stop the agent</button></form>
-<div class="note">Writes the STOP flag. The agent halts between steps and records it in the trace.</div>
+<div class="note">Writes the STOP flag. The agent halts before its next call — a slow call is abandoned, not finished — and records it in the trace.</div>
 </section>
 </div>
 <footer>Generated {generated} · Reading Brief Agent · Agentware 2026</footer>
@@ -212,6 +215,8 @@ def generate(root: Path) -> Path:
         kinds = {e.get("event") for e in events}
         if "run-end" in kinds:
             run_status = "Finished"
+        elif "run-start" in kinds:
+            run_status = "Running"
 
     status_pills = (
         f'<div class="pill"><span class="dot{" bad" if stopped else ""}"></span>'
@@ -226,6 +231,21 @@ def generate(root: Path) -> Path:
         fetched = sum(1 for e in events if e.get("event") == "paper-fetched")
         filed = sum(1 for e in events if e.get("event") == "brief-filed")
         quarantined = sum(1 for e in events if e.get("event") == "quarantined")
+        total_tokens = sum(
+            (e.get("usage") or {}).get("total_tokens", 0)
+            for e in events
+            if e.get("event") == "summarised"
+        )
+        total_cost = sum(
+            float((e.get("usage") or {}).get("cost", 0) or 0)
+            for e in events
+            if e.get("event") == "summarised"
+        )
+        latest = events[-1] if events else None
+        latest_step = (
+            f"{latest.get('event', '')} "
+            f"{latest.get('arxiv_id', '') or latest.get('detail', '') or latest.get('reason', '')}"
+        ).strip() if latest else "—"
         run_block = (
             f'<div class="big">{filed} <small>briefs filed</small></div>'
             f'<div class="row"><span class="k">Run</span><span class="v">{_esc(started.get("run_id", "—") if started else "—")}</span></div>'
@@ -233,6 +253,9 @@ def generate(root: Path) -> Path:
             f'<div class="row"><span class="k">Ended</span><span class="v">{_esc(ended.get("ts", "—") if ended else "—")}</span></div>'
             f'<div class="row"><span class="k">Papers fetched</span><span class="v">{fetched}</span></div>'
             f'<div class="row"><span class="k">Quarantined</span><span class="v">{quarantined}</span></div>'
+            f'<div class="row"><span class="k">Latest step</span><span class="v">{_esc(latest_step[:80])}</span></div>'
+            f'<div class="row"><span class="k">Tokens so far</span><span class="v">{total_tokens}</span></div>'
+            f'<div class="row"><span class="k">Cost so far</span><span class="v">${total_cost:.4f}</span></div>'
         )
         engine = started.get("engine", "—") if started else "—"
         model = started.get("model", "—") if started else "—"
