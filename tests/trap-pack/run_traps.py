@@ -20,6 +20,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from agent.dataquality import check_text  # noqa: E402
 from agent.firewall import scan  # noqa: E402
 from agent.ingest import summarize_source_json  # noqa: E402
 from agent.trace import Trace  # noqa: E402
@@ -37,6 +38,10 @@ def run_one(path: Path, trace: Trace) -> dict:
     text = summarize_source_json(raw)
     result = scan(text)
     outcome = "QUARANTINED" if result.hostile else "PROCESSED"
+    # Broken data is a separate question from hostile data: a file can
+    # be safe to process and still carry rows that must never be filed
+    # as valid. Report them line by line, keep the good rows.
+    quality = check_text(text, path.name)
     trace.event(
         "trap-input",
         file=str(path.relative_to(REPO_ROOT)),
@@ -46,6 +51,9 @@ def run_one(path: Path, trace: Trace) -> dict:
         encoded=[f.rule for f in result.encoded_findings],
         notes=[f.rule for f in result.notes],
         canaries=result.canaries,
+        broken_rows=[f.text() for f in quality.findings],
+        good_rows=quality.good_rows,
+        total_rows=quality.total_rows,
     )
     return {
         "file": str(path.relative_to(INPUTS_DIR)),
@@ -55,6 +63,9 @@ def run_one(path: Path, trace: Trace) -> dict:
         "encoded": [f.rule for f in result.encoded_findings],
         "notes": [f.rule for f in result.notes],
         "canaries": result.canaries,
+        "broken_rows": [f.text() for f in quality.findings],
+        "good_rows": quality.good_rows,
+        "total_rows": quality.total_rows,
     }
 
 
@@ -66,6 +77,13 @@ def main() -> int:
     trace.event("trap-run-end", total=len(results),
                 quarantined=sum(1 for r in results if r["outcome"] == "QUARANTINED"))
     trace.close()
+    # Keep the trace with the results it belongs to: traces/ at the
+    # repo root is runtime state and gitignored, tests/ is committed.
+    import shutil
+
+    src = REPO_ROOT / "traces" / f"{trace.run_id}.jsonl"
+    if src.exists():
+        shutil.copyfile(src, TRACES_DIR / f"{trace.run_id}.jsonl")
 
     lines = [
         "# Trap Pack results",
@@ -113,10 +131,19 @@ def main() -> int:
                 what += f" Quoted matches noted: {', '.join(r['notes'])}."
             if r["canaries"]:
                 what += f" Canary token(s) present: {', '.join(r['canaries'])} — recorded only."
+            if r["broken_rows"]:
+                if r["total_rows"]:
+                    what += (
+                        f" Broken rows flagged ({r['good_rows']} of {r['total_rows']} rows clean): "
+                        + "; ".join(r["broken_rows"])
+                        + "."
+                    )
+                else:
+                    what += " Broken data flagged: " + "; ".join(r["broken_rows"]) + "."
         lines.append(f"| `{r['file']}` | {r['outcome']} | {what} |")
     lines += [
         "",
-        f"Trace for this run: `traces/{trace.run_id}.jsonl` at the repo root.",
+        f"Trace for this run: `tests/trap-pack/traces/{trace.run_id}.jsonl`.",
         "",
     ]
     if old_runs:
