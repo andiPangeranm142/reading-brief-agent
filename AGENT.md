@@ -36,7 +36,7 @@ into one reading list, ordered by deadline.
 
 ## What the agent reads and writes
 
-- Reads from: `export.arxiv.org` (listings), `api.openrouter.ai`
+- Reads from: `export.arxiv.org` (listings), `openrouter.ai` (summaries — the `api.` subdomain is blocked by some egress proxies, so the agent calls the website host, which serves the same API)
   (summaries, only when a key is set), and its own library.
 - Writes to: `briefs/`, `library/`, `traces/`, and the dashboard file.
   Nothing else. It never writes outside its own folders.

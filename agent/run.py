@@ -108,6 +108,7 @@ def do_run(root: Path, mock: bool | None = None, step_delay: float = 0.0) -> int
                 arxiv_id=paper.arxiv_id,
                 engine=summary.get("engine"),
                 model=summary.get("model"),
+                usage=summary.get("usage", {}),
                 fallback_reason=summary.get("fallback_reason", ""),
             )
 

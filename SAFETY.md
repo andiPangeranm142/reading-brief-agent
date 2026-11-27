@@ -26,7 +26,7 @@ the model is instructed to summarise that block and nothing else.
 
 **What the code does** (`agent/ingest.py`, `agent/summarize.py`): all
 outgoing HTTP goes through one helper that checks the URL against an
-allowlist — `export.arxiv.org`, `arxiv.org`, `api.openrouter.ai`. Anything
+allowlist — `export.arxiv.org`, `arxiv.org`, `openrouter.ai`. Anything
 else is refused before a connection is made, and the refusal is logged.
 There is no generic fetch, no following links found in fetched content,
 and no code path that sends email, posts, or calls a webhook.

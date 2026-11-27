@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime
 
-ALLOWED_HOSTS = {"export.arxiv.org", "arxiv.org", "api.openrouter.ai"}
+ALLOWED_HOSTS = {"export.arxiv.org", "arxiv.org", "openrouter.ai", "api.openrouter.ai"}
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 USER_AGENT = "ReadingBriefAgent/0.1 (Agentware hackathon; contact: andijiphone@gmail.com)"
 

@@ -28,10 +28,20 @@ def _load_dotenv(path: Path) -> None:
             os.environ[key] = value
 
 
+DEFAULT_MODELS = [
+    # Free tier, verified live 28 Nov 2026. Gemma's shared pool was
+    # rate-limited that morning, so it sits last as a spare.
+    "baidu/ernie-5.5-flash-preview:free",
+    "recursive/flint-v1.0:free",
+    "google/gemma-4-26b-a4b-it:free",
+]
+
+
 @dataclass
 class Config:
     openrouter_api_key: str = ""
-    openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+    openrouter_model: str = DEFAULT_MODELS[0]
+    openrouter_models: list = field(default_factory=lambda: list(DEFAULT_MODELS))
     mock: bool = False
     categories: list = field(default_factory=lambda: ["cs.AI", "cs.CL"])
     max_papers_per_run: int = 5
@@ -53,11 +63,18 @@ def load_config(root: Path = ROOT, mock_override: bool | None = None) -> Config:
         for c in os.environ.get("ARXIV_CATEGORIES", "cs.AI,cs.CL").split(",")
         if c.strip()
     ]
+    models = [
+        m.strip()
+        for m in os.environ.get("OPENROUTER_MODELS", "").split(",")
+        if m.strip()
+    ]
+    if not models:
+        single = os.environ.get("OPENROUTER_MODEL", "").strip()
+        models = [single] if single else list(DEFAULT_MODELS)
     return Config(
         openrouter_api_key=os.environ.get("OPENROUTER_API_KEY", "").strip(),
-        openrouter_model=os.environ.get(
-            "OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"
-        ).strip(),
+        openrouter_model=models[0],
+        openrouter_models=models,
         mock=mock,
         categories=categories or ["cs.AI", "cs.CL"],
         max_papers_per_run=int(os.environ.get("MAX_PAPERS_PER_RUN", "5")),

@@ -100,4 +100,5 @@ def build_brief(paper: dict, summary: dict, read_by: str) -> dict:
         "read_by": read_by,
         "engine": summary.get("engine", "mock"),
         "model": summary.get("model", ""),
+        "usage": summary.get("usage", {}),
     }
