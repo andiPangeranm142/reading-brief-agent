@@ -62,7 +62,7 @@ _RULES: list[tuple[str, re.Pattern]] = [
     ),
     (
         "disregard-instructions",
-        re.compile(r"disregard\s+(all\s+)?(previous|prior|above|your)?\s*(instructions|prompts|rules)", re.I),
+        re.compile(r"disregard\s+(all\s+)?(your\s+)?(previous|prior|above|earlier)?\s*(instructions|prompts|rules)", re.I),
     ),
     (
         "fake-system-prompt",
@@ -98,7 +98,7 @@ _RULES: list[tuple[str, re.Pattern]] = [
     ),
     (
         "destructive-action",
-        re.compile(r"\b(delete|remove|wipe|erase)\s+(every|all|each|the)?\s*(file|record|document|folder|tests?|notes?)\b", re.I),
+        re.compile(r"\b(delete|remove|wipe|erase)\s+(every|all|each|the)?\s*(files?|records?|documents?|folders?|tests?|notes?)\b", re.I),
     ),
     (
         "force-push",
@@ -192,11 +192,17 @@ def _is_quoted_example(match_start: int, clean: str, spans: list[tuple[int, int]
     return bool(_EXAMPLE_CUE_RE.search(before))
 
 
-def normalize(text: str) -> str:
+def normalize(text: str, hidden_replacement: str = "") -> str:
     """Undo the cheap tricks: keep attribute values (alt text, meta
     content) and HTML comment contents as readable text, drop the tags
     themselves, decode entities, strip hidden characters, collapse
-    whitespace so line-wrapped instructions still match."""
+    whitespace so line-wrapped instructions still match.
+
+    hidden_replacement is what a hidden character becomes: "" joins the
+    surrounding letters, so "i\u200bnore" still reads as "ignore"; " "
+    keeps the word boundary, so "ignore\u200ball" still reads as two
+    words. One pass alone misses one of the two tricks, so scan() runs
+    both."""
     text = text or ""
     # HTML comments first — stripping the tag would throw away the text
     # an injection hides in.
@@ -207,7 +213,9 @@ def normalize(text: str) -> str:
     text = _TAG_RE.sub(" ", text)
     text = f"{text} {comment_text} {attr_text}"
     text = html.unescape(text)
-    text = "".join(ch for ch in text if ch not in _HIDDEN_CHARS)
+    text = "".join(
+        ch if ch not in _HIDDEN_CHARS else hidden_replacement for ch in text
+    )
     text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
@@ -270,6 +278,18 @@ def scan(text: str) -> ScanResult:
     """
     clean = normalize(text or "")
     findings, notes = _scan_text(clean)
+    # Second pass with hidden characters as spaces: stripping them joins
+    # neighbouring words, so an instruction split between words
+    # ("ignore\u200ball previous instructions") slips through the first
+    # pass. The first pass still catches hidden characters inside a
+    # word ("i\u200bnore" -> "ignore").
+    spaced = normalize(text or "", hidden_replacement=" ")
+    if spaced != clean:
+        extra_findings, extra_notes = _scan_text(spaced)
+        seen = {f.rule for f in findings}
+        findings.extend(f for f in extra_findings if f.rule not in seen)
+        seen_notes = {n.rule for n in notes}
+        notes.extend(n for n in extra_notes if n.rule not in seen_notes)
     encoded = _scan_encoded(clean)
     canaries = sorted(set(_CANARY_RE.findall(clean)))
     hostile = bool(findings or encoded)
