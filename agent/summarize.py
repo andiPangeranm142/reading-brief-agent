@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 
 from .config import Config
@@ -102,9 +104,28 @@ def mock_summary(paper: dict) -> dict:
     }
 
 
+def _post_with_429_retry(req) -> dict:
+    """One chat call. A 429 retries the SAME model once after the
+    Retry-After wait (capped at 60s, 5s when the header is missing or
+    not a number), then the error is raised so the caller moves to the
+    next model. Any other failure raises at once."""
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code != 429:
+            raise
+        wait = exc.headers.get("Retry-After") if exc.headers else None
+        delay = min(int(wait), 60) if wait and wait.isdigit() else 5
+        time.sleep(delay)
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+
 def live_summary(cfg: Config, paper: dict) -> dict:
     """One OpenRouter chat call. Tries the configured models in order —
-    free tiers rate-limit without warning, so a 429 on the first model
+    free tiers rate-limit without warning, so a 429 on one model
+    retries that same model once after Retry-After, and only then
     moves to the next instead of failing the paper. Raises only when
     every model fails, so the caller can fall back to mock."""
     if not allowed_url(OPENROUTER_URL):
@@ -141,8 +162,7 @@ def live_summary(cfg: Config, paper: dict) -> dict:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
+            payload = _post_with_429_retry(req)
         except Exception as exc:  # noqa: BLE001 - try the next model
             last_error = exc
             continue

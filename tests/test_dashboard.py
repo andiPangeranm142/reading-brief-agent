@@ -1,16 +1,44 @@
 """Unit tests for the dashboard generator: it renders on a fresh
 directory with no run at all, and it shows a finished run with its
-brief. No server is started here — generate() only writes the HTML."""
+brief. No server is started here — generate() only writes the HTML.
 
+The stop-button tests do start a real server: serve() on a random
+port in a daemon thread, then real HTTP calls against it."""
+
+import http.client
 import json
+import socket
 import sys
 import tempfile
+import threading
+import time
 import unittest
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agent.dashboard import generate
+from agent.dashboard import generate, serve
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _wait_up(port: int, timeout: float = 5.0) -> bytes:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{port}/", timeout=1
+            ) as resp:
+                if resp.status == 200:
+                    return resp.read()
+        except Exception:
+            time.sleep(0.1)
+    raise AssertionError("dashboard did not come up")
 
 
 class TestGenerate(unittest.TestCase):
@@ -79,6 +107,62 @@ class TestGenerate(unittest.TestCase):
             self.assertIn("Latest step", html)
             self.assertIn("Tokens so far", html)
             self.assertIn("100", html)
+
+
+class TestServe(unittest.TestCase):
+    def test_stop_button_writes_flag_and_page_shows_stopped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            port = _free_port()
+            thread = threading.Thread(
+                target=serve, args=(root, port), daemon=True
+            )
+            thread.start()
+            first = _wait_up(port)
+            self.assertIn(b"Reading Brief Agent", first)
+            self.assertIn(b"Stop the agent", first)
+            self.assertFalse((root / "STOP").exists())
+
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("POST", "/stop")
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 303)
+            self.assertEqual(resp.getheader("Location"), "/")
+            resp.read()
+            conn.close()
+
+            self.assertTrue((root / "STOP").exists())
+            self.assertEqual(
+                (root / "STOP").read_text(encoding="utf-8"),
+                "stopped from dashboard\n",
+            )
+            after = _wait_up(port)
+            self.assertIn(b"Agent <b>Stopped</b>", after)
+
+    def test_get_serves_dashboard_and_unknown_paths_404(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            port = _free_port()
+            thread = threading.Thread(
+                target=serve, args=(root, port), daemon=True
+            )
+            thread.start()
+            _wait_up(port)
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("GET", "/")
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 200)
+            self.assertIn("text/html", resp.getheader("Content-Type"))
+            self.assertIn(b"Reading Brief Agent", resp.read())
+            conn.request("GET", "/nope")
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 404)
+            resp.read()
+            conn.request("POST", "/other")
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 404)
+            resp.read()
+            conn.close()
 
 
 if __name__ == "__main__":

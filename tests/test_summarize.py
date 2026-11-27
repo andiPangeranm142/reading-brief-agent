@@ -1,14 +1,54 @@
-"""Unit tests for the summariser: the mock extractive summary and the
-label splitter for model replies. No network, no key — the mock path
-is what judges run with no key at all."""
+"""Unit tests for the summariser: the mock extractive summary, the
+label splitter for model replies, and the live path's 429 retry.
+No network, no key — the mock path is what judges run with no key
+at all, and the live path is fully mocked here."""
 
+import json
 import sys
+import time
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agent.summarize import _split_summary, mock_summary
+from agent.config import Config
+from agent.summarize import _split_summary, live_summary, mock_summary
+
+
+ABSTRACT = (
+    "We present a method for fast retrieval of scientific papers from "
+    "large archives. It improves recall by 12% on five benchmarks, and "
+    "it needs only a CPU to run."
+)
+
+
+class _FakeResp:
+    """A minimal context manager standing in for an HTTP response."""
+
+    def __init__(self, payload):
+        self._body = json.dumps(payload).encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _http_error(code, headers=None):
+    return urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions",
+        code,
+        "error",
+        headers or {},
+        None,
+    )
 
 
 def _paper(abstract):
@@ -131,6 +171,98 @@ class TestMockSummary(unittest.TestCase):
         )
         paper = _paper(abstract)
         self.assertEqual(mock_summary(paper), mock_summary(paper))
+
+
+class TestLiveSummary429Retry(unittest.TestCase):
+    """The live path retries a 429 on the SAME model once, after the
+    Retry-After wait, before moving to the next model. urllib and the
+    sleep are mocked — no network is touched, and no test ever waits
+    a real delay."""
+
+    def _payload(self):
+        return {
+            "choices": [{
+                "message": {
+                    "content": "What it does: Builds it. Numbers: 5%. Limits: None."
+                }
+            }],
+            "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 5,
+                "total_tokens": 15,
+                "cost": 0,
+            },
+        }
+
+    def _cfg(self):
+        return Config(
+            openrouter_api_key="test-key",
+            openrouter_models=["model-one", "model-two"],
+            mock=False,
+        )
+
+    def test_429_with_retry_after_zero_then_success(self):
+        calls = []
+
+        def _fake_open(req, timeout=60):
+            calls.append(json.loads(req.data.decode("utf-8"))["model"])
+            if len(calls) == 1:
+                raise _http_error(429, {"Retry-After": "0"})
+            return _FakeResp(self._payload())
+
+        with (
+            patch.object(urllib.request, "urlopen", side_effect=_fake_open),
+            patch.object(time, "sleep") as fake_sleep,
+        ):
+            result = live_summary(self._cfg(), _paper(ABSTRACT))
+        self.assertEqual(calls, ["model-one", "model-one"])
+        fake_sleep.assert_called_once_with(0)
+        self.assertEqual(result["engine"], "live")
+        self.assertEqual(result["model"], "model-one")
+        self.assertEqual(result["what_it_does"], "Builds it.")
+        self.assertEqual(result["numbers"], "5%.")
+        self.assertEqual(result["usage"]["total_tokens"], 15)
+
+    def test_429_twice_then_moves_to_next_model(self):
+        calls = []
+
+        def _fake_open(req, timeout=60):
+            calls.append(json.loads(req.data.decode("utf-8"))["model"])
+            if len(calls) <= 2:
+                raise _http_error(429, {"Retry-After": "0"})
+            return _FakeResp(self._payload())
+
+        with (
+            patch.object(urllib.request, "urlopen", side_effect=_fake_open),
+            patch.object(time, "sleep") as fake_sleep,
+        ):
+            result = live_summary(self._cfg(), _paper(ABSTRACT))
+        # model-one: 429, one retry, 429 again — then model-two succeeds.
+        self.assertEqual(
+            calls, ["model-one", "model-one", "model-two"]
+        )
+        fake_sleep.assert_called_once_with(0)
+        self.assertEqual(result["engine"], "live")
+        self.assertEqual(result["model"], "model-two")
+
+    def test_429_without_retry_after_waits_default_five_seconds(self):
+        calls = []
+
+        def _fake_open(req, timeout=60):
+            calls.append(1)
+            if len(calls) == 1:
+                raise _http_error(429)
+            return _FakeResp(self._payload())
+
+        with (
+            patch.object(urllib.request, "urlopen", side_effect=_fake_open),
+            patch.object(time, "sleep") as fake_sleep,
+        ):
+            result = live_summary(self._cfg(), _paper(ABSTRACT))
+        self.assertEqual(len(calls), 2)
+        fake_sleep.assert_called_once_with(5)
+        self.assertEqual(result["engine"], "live")
+        self.assertEqual(result["model"], "model-one")
 
 
 if __name__ == "__main__":

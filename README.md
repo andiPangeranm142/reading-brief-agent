@@ -130,7 +130,10 @@ needed.
 
 ## Tests
 
-Unit tests, standard library only — no network, no keys:
+[![tests](https://github.com/andiPangeranm142/reading-brief-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/andiPangeranm142/reading-brief-agent/actions/workflows/tests.yml)
+
+Unit tests, standard library only — no network, no keys. The same
+command runs in CI on every push and pull request (Python 3.12):
 
 python3 -m unittest discover -s tests -v
 
@@ -138,11 +141,12 @@ python3 -m unittest discover -s tests -v
 - `tests/test_validate.py` — a valid brief passes; every broken shape is rejected with a named problem.
 - `tests/test_trap_regression.py` — locks the Trap Pack score at 20 pass, 0 partial, 0 fail, one line per file. If the firewall regresses, this fails first.
 - `tests/test_ingest.py` — arXiv feed parsing: two entries, skipped fields, bad dates, the host allowlist, the query URL.
-- `tests/test_firewall.py` — injections caught (plain and base64), canary alone and quoted examples not quarantined.
-- `tests/test_brief.py` — the weekly brief on an empty queue and on due/overdue/new counts.
+- `tests/test_firewall.py` — injections caught (plain and base64), canary alone and quoted examples not quarantined; plus variations the rules already catch (uppercase, fullwidth, markdown link text, line-wrapped, hidden HTML comment).
+- `tests/test_brief.py` — the weekly brief on an empty queue and on due/overdue/new counts; a read paper is excluded from due/overdue; a second run produces identical output.
 - `tests/test_library.py` — add/seen, re-add never duplicates, queue ordered by deadline.
-- `tests/test_dashboard.py` — renders on a fresh directory and on a finished run.
-- `tests/test_summarize.py` — the mock extractive summary and the label splitter for model replies.
+- `tests/test_dashboard.py` — renders on a fresh directory and on a finished run; the stop button end to end (real server, POST /stop writes the flag and the page shows Stopped).
+- `tests/test_summarize.py` — the mock extractive summary and the label splitter for model replies; the live path retries a 429 on the same model once after Retry-After (urllib mocked).
+- `tests/test_config.py` — no .env still runs in mock mode, invalid numbers fail loudly, empty values fall back to defaults, .env never overrides real env.
 - `tests/test_dataquality.py` — per-line defect reports on small synthetic CSV and JSON inputs.
 - `tests/test_keenable.py` — 402 is never retried, 429 retries once after Retry-After (urllib mocked).
 - `tests/test_run.py` — one full run end to end in a temp dir, plus a pre-armed STOP flag halting with code 3.

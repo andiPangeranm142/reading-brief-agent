@@ -96,5 +96,80 @@ class TestBuildWeekly(unittest.TestCase):
             self.assertNotIn("Nothing overdue.", md)
 
 
+    def test_read_status_excluded_from_due_and_overdue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            briefs_dir = root / "briefs"
+            briefs_dir.mkdir(parents=True)
+            queue = [
+                _item("2611.00001", "Overdue Paper", _days(-2), _days(-1)),
+                # Read already, deadline yesterday: neither due nor overdue.
+                _item("2611.00002", "Read Paper", _days(-10), _days(-1),
+                      status="read"),
+                # Published today: new this week, due in three days.
+                _item("2611.00003", "New Paper", _days(0), _days(3)),
+            ]
+            weekly = build_weekly(root, queue, briefs_dir)
+            self.assertEqual(weekly["counts"], {
+                "total": 3,
+                "due_this_week": 1,
+                "overdue": 1,
+                # "New" counts by published date, whatever the status:
+                # the overdue paper (published 2 days ago) and the new
+                # paper (published today) are both new this week.
+                "new_this_week": 2,
+            })
+            self.assertEqual(
+                [d["arxiv_id"] for d in weekly["due_this_week"]],
+                ["2611.00003"],
+            )
+            self.assertEqual(
+                [o["arxiv_id"] for o in weekly["overdue"]],
+                ["2611.00001"],
+            )
+            self.assertNotIn(
+                "2611.00002",
+                [i["arxiv_id"] for i in weekly["due_this_week"]]
+                + [i["arxiv_id"] for i in weekly["overdue"]],
+            )
+            # The read paper still sits in the queue listing.
+            self.assertIn(
+                "2611.00002",
+                [i["arxiv_id"] for i in weekly["queue"]],
+            )
+
+    def test_second_run_is_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            briefs_dir = root / "briefs"
+            briefs_dir.mkdir(parents=True)
+            (briefs_dir / "2611.00002.json").write_text(
+                json.dumps({
+                    "arxiv_id": "2611.00002",
+                    "url": "https://arxiv.org/abs/2611.00002",
+                    "engine": "mock",
+                    "summary": {"what_it_does": "Does things well."},
+                }),
+                encoding="utf-8",
+            )
+            queue = [
+                _item("2611.00001", "Overdue Paper", _days(-2), _days(-1)),
+                _item("2611.00002", "Due Paper", _days(-1), _days(3)),
+                _item("2611.00003", "Later Paper", _days(-30), _days(30)),
+            ]
+            first = build_weekly(root, queue, briefs_dir)
+            week = first["week"]
+            json_path = briefs_dir / "weekly" / f"{week}.json"
+            md_path = briefs_dir / "weekly" / f"{week}.md"
+            first_json = json_path.read_text(encoding="utf-8")
+            first_md = md_path.read_text(encoding="utf-8")
+            second = build_weekly(root, queue, briefs_dir)
+            self.assertEqual(first, second)
+            self.assertEqual(
+                json_path.read_text(encoding="utf-8"), first_json
+            )
+            self.assertEqual(md_path.read_text(encoding="utf-8"), first_md)
+
+
 if __name__ == "__main__":
     unittest.main()

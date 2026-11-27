@@ -1,6 +1,6 @@
 # Demo narration — DriftGuard (90 seconds)
 
-Voiceover for the demo video, Monday 30 Nov 2026. Read in Andi's own
+Voiceover for the demo video. Read in Andi's own
 voice, slow and clear. About 200 words, roughly 90 seconds at that
 pace. The words are written to be spoken, not read — short sentences,
 plain words, no hype.
@@ -14,7 +14,7 @@ new papers, reads them, and writes short briefs I can actually finish.
 
 **[15–35s] The paper it picked up**
 
-Tonight it picked up a paper called DriftGuard. It is about a problem
+One paper it picked up recently is DriftGuard. It is about a problem
 every agent with a memory has. One poisoned memory can push the agent
 off course, and the agent will not even notice.
 
