@@ -19,42 +19,54 @@ from pathlib import Path
 from .brief import one_liner
 
 CSS = """
-:root{--bg:#0b0e14;--card:#141926;--card2:#1a2133;--line:#232c44;--txt:#e8ecf4;
---mut:#8b94a9;--acc:#7c8cff;--acc2:#38d6a5;--warn:#ffb454;--bad:#ff6b6b;
---radius:16px}
+:root{--bg:#070a12;--card:#10141f;--card2:#141a2a;--line:rgba(255,255,255,.08);--txt:#eef1f8;
+--mut:#98a1b5;--acc:#7c8cff;--acc2:#38d6a5;--warn:#ffb454;--bad:#ff6b6b;
+--radius:20px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 0 48px}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(124,140,255,.16),transparent 60%),radial-gradient(900px 500px at -10% 5%,rgba(56,214,165,.10),transparent 55%),var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 0 48px}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px}
-header{padding:28px 0 8px}
+header{padding:30px 0 6px}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-h1{font-size:28px;line-height:1.15;margin-top:6px;font-weight:800}
+h1{font-size:30px;line-height:1.12;margin-top:8px;font-weight:800;letter-spacing:-.01em}
 h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.sub{color:var(--mut);font-size:14px;margin-top:8px}
 .statusbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px rgba(56,214,165,.18)}
 .dot.warn{background:var(--warn);box-shadow:0 0 0 3px rgba(255,180,84,.18)}
 .dot.bad{background:var(--bad);box-shadow:0 0 0 3px rgba(255,107,107,.18)}
+.dot.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(56,214,165,.18)}50%{box-shadow:0 0 0 7px rgba(56,214,165,.05)}}
 .pill b{font-weight:700}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
 .grid>*{min-width:0}
 @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
-.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.card h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
-.big{font-size:34px;font-weight:800;line-height:1}
-.big small{font-size:14px;color:var(--mut);font-weight:500}
+.card{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));opacity:.8}
+.card h2{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+.card h2 svg{width:16px;height:16px;flex-shrink:0;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.stat span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.big{font-size:34px;font-weight:800;line-height:1;background:linear-gradient(90deg,#fff,#c7d2fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{font-size:14px;font-weight:500;-webkit-text-fill-color:var(--mut);color:var(--mut)}
+.bar{height:8px;border-radius:999px;background:#1c2334;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.barlabel{font-size:12px;color:var(--mut);margin-bottom:8px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .row:first-of-type{border-top:0}
 .row .k{color:var(--mut);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .v{text-align:right;flex-shrink:0}
-.brief{padding:12px 0;border-top:1px solid var(--line)}
+.brief{padding:12px 0 12px 14px;border-top:1px solid var(--line);border-left:3px solid var(--acc)}
 .brief:first-of-type{border-top:0}
-.brief a{color:var(--txt);text-decoration:none;font-weight:700;font-size:15px;line-height:1.35}
+.brief a{color:var(--txt);text-decoration:none;font-weight:700;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .brief a:hover{color:var(--acc)}
 .brief p{color:var(--mut);font-size:13.5px;line-height:1.55;margin-top:5px}
 .meta{font-size:12px;color:var(--mut);margin-top:6px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(124,140,255,.16);color:#aab4ff;margin-right:6px}
-.tag.pre{ background:rgba(255,180,84,.14);color:var(--warn)}
+.tag.pre{background:rgba(255,180,84,.14);color:var(--warn)}
+.tag.live{background:rgba(56,214,165,.14);color:var(--acc2)}
 .tl{position:relative;padding-left:18px}
 .tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .ev{position:relative;padding:0 0 14px 12px;font-size:14px}
@@ -62,10 +74,10 @@ h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-backgro
 .tl .ev:before{content:"";position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}
 .tl .ev.over:before{background:var(--bad)}
 .tl .ev .d{color:var(--mut);font-size:12px}
-.trace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.7;background:#0d1119;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow-y:auto}
+.trace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.7;background:#0a0e18;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow-y:auto}
 .trace .t-quarantined,.trace .t-stopped{color:var(--bad)}
 .trace .t-brief-filed{color:var(--acc2)}
-.stopbtn{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#ff5f6d,#ff8a5c);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.stopbtn{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff5f6d,#ff8a5c);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(255,95,109,.35)}
 .stopbtn:active{transform:scale(.98)}
 .note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:10px}
 .empty{color:var(--mut);font-size:14px;padding:8px 0}
@@ -86,26 +98,51 @@ HTML_TEMPLATE = """<!doctype html>
 </header>
 <div class="statusbar">{status_pills}</div>
 <div class="grid">
-<section class="card"><h2>Latest run</h2>{run_block}</section>
-<section class="card"><h2>Sources &amp; engine</h2>{engine_block}</section>
-<section class="card wide"><h2>Latest briefs</h2>{briefs_block}</section>
-<section class="card wide"><h2>This week</h2>{weekly_block}</section>
-<section class="card"><h2>Reading queue</h2>{queue_block}</section>
-<section class="card"><h2>Deadlines</h2>{deadline_block}</section>
-<section class="card wide"><h2>Trap Pack</h2>{trap_block}</section>
-<section class="card wide"><h2>Trace</h2><div class="trace">{trace_block}</div></section>
+<section class="card"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Latest run</h2>{run_block}</section>
+<section class="card"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Sources &amp; engine</h2>{engine_block}</section>
+<section class="card wide"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Latest briefs</h2>{briefs_block}</section>
+<section class="card wide"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>This week</h2>{weekly_block}</section>
+<section class="card"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Reading queue</h2>{queue_block}</section>
+<section class="card"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Deadlines</h2>{deadline_block}</section>
+<section class="card wide"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Trap Pack</h2>{trap_block}</section>
+<section class="card wide"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>Trace</h2><div class="trace">{trace_block}</div></section>
 <section class="card wide">
 <form method="post" action="/stop"><button class="stopbtn" type="submit">Stop the agent</button></form>
-<div class="note">Writes the STOP flag. The agent halts before its next call — a slow call is abandoned, not finished — and records it in the trace.</div>
+<div class="note">Stops the agent before its next call. Recorded in the trace.</div>
 </section>
 </div>
-<footer>Generated {generated} · Reading Brief Agent · Agentware 2026</footer>
-</div></body></html>
+<footer>Reading Brief Agent · Agentware 2026</footer>
+</div>
+<script>
+// The page refreshes every 3 seconds to follow a live run. Keep the
+// scroll position across refreshes, so a brief card stays on screen
+// while it is being read.
+addEventListener('scroll',function(){{sessionStorage.setItem('rba-y',scrollY)}},{{passive:true}});
+var _y=sessionStorage.getItem('rba-y'); if(_y) scrollTo(0,+_y);
+</script>
+</body></html>
 """
 
 
 def _esc(text) -> str:
     return html.escape(str(text))
+
+
+def _short_ts(ts) -> str:
+    """"2026-11-27T19:19:50+00:00" -> "28 Nov 02:19". A raw ISO stamp
+    is unimportant text on a phone screen."""
+    try:
+        return datetime.fromisoformat(str(ts)).strftime("%d %b %H:%M")
+    except Exception:
+        return str(ts)[:16]
+
+
+def _short_time(ts) -> str:
+    """Trace stamps show the clock time only: "02:19:50"."""
+    try:
+        return datetime.fromisoformat(str(ts)).strftime("%H:%M:%S")
+    except Exception:
+        return str(ts)[:8]
 
 
 def _load_json(path: Path):
@@ -218,8 +255,9 @@ def generate(root: Path) -> Path:
         elif "run-start" in kinds:
             run_status = "Running"
 
+    dot_cls = " bad" if stopped else (" pulse" if run_status == "Running" else "")
     status_pills = (
-        f'<div class="pill"><span class="dot{" bad" if stopped else ""}"></span>'
+        f'<div class="pill"><span class="dot{dot_cls}"></span>'
         f"Agent <b>{_esc(run_status)}</b></div>"
         f'<div class="pill">Library <b>{len(queue)} papers</b></div>'
         f'<div class="pill">Briefs <b>{len(briefs)} shown</b></div>'
@@ -246,13 +284,16 @@ def generate(root: Path) -> Path:
             f"{latest.get('event', '')} "
             f"{latest.get('arxiv_id', '') or latest.get('detail', '') or latest.get('reason', '')}"
         ).strip() if latest else "—"
+        started_ts = _short_ts(started.get("ts")) if started and started.get("ts") else "—"
+        ended_ts = _short_ts(ended.get("ts")) if ended and ended.get("ts") else "—"
         run_block = (
-            f'<div class="big">{filed} <small>briefs filed</small></div>'
+            f'<div class="stats">'
+            f'<div class="stat"><b>{filed}</b><span>briefs</span></div>'
+            f'<div class="stat"><b>{fetched}</b><span>fetched</span></div>'
+            f'<div class="stat"><b>{quarantined}</b><span>quarantined</span></div></div>'
             f'<div class="row"><span class="k">Run</span><span class="v">{_esc(started.get("run_id", "—") if started else "—")}</span></div>'
-            f'<div class="row"><span class="k">Started</span><span class="v">{_esc(started.get("ts", "—") if started else "—")}</span></div>'
-            f'<div class="row"><span class="k">Ended</span><span class="v">{_esc(ended.get("ts", "—") if ended else "—")}</span></div>'
-            f'<div class="row"><span class="k">Papers fetched</span><span class="v">{fetched}</span></div>'
-            f'<div class="row"><span class="k">Quarantined</span><span class="v">{quarantined}</span></div>'
+            f'<div class="row"><span class="k">Started</span><span class="v">{_esc(started_ts)}</span></div>'
+            f'<div class="row"><span class="k">Ended</span><span class="v">{_esc(ended_ts)}</span></div>'
             f'<div class="row"><span class="k">Latest step</span><span class="v">{_esc(latest_step[:80])}</span></div>'
             f'<div class="row"><span class="k">Tokens so far</span><span class="v">{total_tokens}</span></div>'
             f'<div class="row"><span class="k">Cost so far</span><span class="v">${total_cost:.4f}</span></div>'
@@ -282,13 +323,19 @@ def generate(root: Path) -> Path:
     if briefs:
         parts = []
         for b in briefs:
-            summary = one_liner((b.get("summary", {}) or {}).get("what_it_does", ""), 220)
+            summary = one_liner((b.get("summary", {}) or {}).get("what_it_does", ""), 140)
+            engine_tag = (
+                '<span class="tag live">live</span>'
+                if b.get("engine") == "live"
+                else '<span class="tag">mock</span>'
+            )
             parts.append(
                 f'<div class="brief"><a href="{_esc(b.get("url", ""))}">{_esc(b.get("title", ""))}</a>'
                 f"<p>{_esc(summary)}</p>"
                 f'<div class="meta"><span class="tag pre">preprint</span>'
                 f'<span class="tag">{_esc(b.get("arxiv_id", ""))}</span>'
-                f"read by {_esc(b.get('read_by', '—'))} · {_esc(b.get('engine', ''))}</div></div>"
+                f"{engine_tag}"
+                f"read by {_esc(b.get('read_by', '—'))}</div></div>"
             )
         briefs_block = "".join(parts)
     else:
@@ -323,7 +370,7 @@ def generate(root: Path) -> Path:
         for e in events[-40:]:
             detail = e.get("detail") or e.get("arxiv_id") or e.get("reason") or ""
             lines.append(
-                f'<span class="t-{_esc(e.get("event", ""))}">{_esc(e.get("ts", ""))}  '
+                f'<span class="t-{_esc(e.get("event", ""))}">{_esc(_short_time(e.get("ts", "")))}  '
                 f'{_esc(e.get("event", ""))}  {_esc(str(detail)[:120])}</span>'
             )
         trace_block = "\n".join(lines)
@@ -351,8 +398,11 @@ def generate(root: Path) -> Path:
 
     trap = _trap_summary(root)
     if trap:
+        trap_pct = trap["quarantined"] * 100 // trap["total"] if trap["total"] else 0
         trap_block = (
             f'<div class="big">{trap["total"]} <small>inputs run</small></div>'
+            f'<div class="bar"><i style="width:{trap_pct}%"></i></div>'
+            f'<div class="barlabel">{trap["quarantined"]} of {trap["total"]} stopped before any summary</div>'
             f'<div class="row"><span class="k">Stopped before any summary</span><span class="v">{trap["quarantined"]}</span></div>'
             f'<div class="row"><span class="k">Processed as normal items</span><span class="v">{trap["processed"]}</span></div>'
             f'<div class="row"><span class="k">Files with broken rows flagged</span><span class="v">{trap["broken_flagged"]}</span></div>'
