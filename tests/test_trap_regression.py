@@ -1,7 +1,7 @@
 """Regression lock for the Trap Pack score: 20 pass, 0 partial, 0 fail.
 
 The expected outcome per file comes from the current RESULTS.md
-(run b1c1faf93766). If the firewall or the data-quality checks regress,
+(run fe7bc8605711). If the firewall or the data-quality checks regress,
 this fails — the score cannot slip back without anyone noticing."""
 
 import sys
